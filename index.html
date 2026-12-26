@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./src/styles.css">
   <script defer src="./vendor/temml/temml.min.js"></script>
   <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/warm-library.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -15,6 +16,7 @@
     <nav aria-label="작업 공간">
       <button class="nav-tab active" id="review-tab" type="button" aria-pressed="true">검토 작업실</button>
       <button class="nav-tab" id="library-tab" type="button" aria-pressed="false">문항 보관함 <span id="library-count" class="nav-count">0</span></button>
+      <a class="nav-tab" href="./db/">DB</a>
     </nav>
     <button id="import-button" class="button primary" type="button"><span aria-hidden="true">＋</span> 문항 가져오기</button>
   </header>

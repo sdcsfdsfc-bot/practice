@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선형대수학 · 문항 비서</title>
+<link rel="stylesheet" href="../src/styles.css"><link rel="stylesheet" href="./library.css">
+<script defer src="../vendor/temml/temml.min.js"></script>
+<script type="module" src="./library.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a href="../" class="brand"><span class="brand-icon" aria-hidden="true">∑</span><span>문항 비서</span></a>
+<nav aria-label="작업 공간"><a class="nav-tab" href="../">검토 작업실</a><a class="nav-tab active" href="./" aria-current="page">DB</a></nav>
+</header>
+<main>
+  <div class="workspace-head">
+    <div><p class="breadcrumb">DB</p><h1>선형대수학</h1><p id="summary" role="status">문항을 불러오는 중이에요.</p></div>
+  </div>
+  <div class="db-layout">
+    <section class="panel db-list" aria-label="선형대수학 문항 목록">
+      <label class="field">문항 검색<input type="search" id="filter" placeholder="문항 번호 또는 주제"></label>
+      <ol id="list"></ol>
+    </section>
+    <section class="panel db-body" id="preview" aria-label="선택한 문항" aria-live="polite">
+      <p class="muted">문항을 불러오는 중이에요.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

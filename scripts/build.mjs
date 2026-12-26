@@ -13,6 +13,7 @@ await mkdir(resolve(out, 'vendor/temml'), { recursive: true });
 await Promise.all([
   cp(resolve(root, 'index.html'), resolve(out, 'index.html')),
   cp(resolve(root, 'src'), resolve(out, 'src'), { recursive: true }),
+  cp(resolve(root, 'db'), resolve(out, 'db'), { recursive: true }),
   ...['legacy/build/pdf.min.mjs', 'legacy/build/pdf.worker.min.mjs', 'cmaps', 'standard_fonts', 'wasm', 'iccs', 'LICENSE']
     .map(path => cp(resolve(pdf, path), resolve(out, 'vendor/pdf', path.split('/').at(-1)), { recursive: true })),
   cp(resolve(temml, 'LICENSE'), resolve(out, 'vendor/temml/LICENSE')),
