@@ -3,6 +3,7 @@ const identifier = /^[a-z0-9][a-z0-9-]{0,95}$/;
 const maxPdfSize = 24 * 1024 * 1024;
 const maxImportSize = 1024 * 1024;
 const initialPackage = null; // Replaced in the private build only.
+let startupImport;
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'cache-control': 'private, no-store' } });
@@ -213,9 +214,16 @@ async function mcp(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const url = new URL(request.url);
     if (url.pathname === '/mcp') {
+      if (initialPackage) {
+        startupImport ??= registerInitialPackage(env).catch(error => {
+          startupImport = undefined;
+          console.error('Initial question import failed', error?.message);
+        });
+        context.waitUntil(startupImport);
+      }
       try { return await mcp(request, env); }
       catch (error) {
         console.error('Question MCP failed', error?.message);
