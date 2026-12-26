@@ -1,0 +1,18 @@
+.topbar .nav-tab {text-decoration:none}
+.breadcrumb {margin:0 0 6px!important;color:var(--accent)!important;font-weight:800}
+.db-layout {display:grid;grid-template-columns:minmax(175px,280px) minmax(0,1fr);gap:14px;align-items:start}
+.db-list,.db-body {padding:clamp(12px,2vw,24px)}
+.db-list ol {padding:0;margin:12px 0 0;list-style:none}
+.db-list li+li {margin-top:4px}
+.db-list button {width:100%;display:flex;text-align:left;gap:8px;align-items:baseline}
+.db-list button[aria-current="true"] {background:var(--accent-soft);border-color:#b4d3c2}
+.db-number {color:var(--accent);font-variant-numeric:tabular-nums;min-width:2em}
+.db-body {min-height:400px;min-width:0}
+.db-heading {display:flex;gap:12px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.db-heading h2 {font-size:clamp(1.05rem,2.6vw,1.5rem);letter-spacing:-.04em}
+.db-content {margin-top:16px;font:1.05rem/1.65 Georgia,"Times New Roman",serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.db-content math {font-size:1.12em}
+.db-content .block-equation {display:block;text-align:center;overflow:auto;padding:8px 0;white-space:normal}
+.source-info {margin-top:18px;font-size:.86rem;color:var(--muted)}
+.source-info summary {cursor:pointer;font-weight:700;color:var(--accent-dark);margin-bottom:6px}
+@media(max-width:620px){.db-layout{grid-template-columns:1fr}.db-list ol{max-height:230px;overflow:auto}.db-body{min-height:240px}}

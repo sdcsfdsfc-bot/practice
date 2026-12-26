@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="문제 사진이나 PDF를 옆에 열고, 채팅에서 만든 문항을 확인하고 저장하세요.">
+  <title>문항 비서</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script defer src="./vendor/temml/temml.min.js"></script>
+  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/warm-library.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="brand" aria-label="문항 비서 홈"><span class="brand-icon" aria-hidden="true">∑</span><span>문항 비서</span></a>
+    <nav aria-label="작업 공간">
+      <button class="nav-tab active" id="review-tab" type="button" aria-pressed="true">검토 작업실</button>
+      <button class="nav-tab" id="library-tab" type="button" aria-pressed="false">문항 보관함 <span id="library-count" class="nav-count">0</span></button>
+      <a class="nav-tab" href="./db/">DB</a>
+    </nav>
+    <button id="import-button" class="button primary" type="button"><span aria-hidden="true">＋</span> 문항 가져오기</button>
+  </header>
+
+  <main>
+    <section id="review-workspace">
+      <div class="workspace-head">
+        <div><h1>검토 작업실</h1><p>원본과 비교해 필요한 부분만 고치고, 문항을 하나씩 저장하세요.</p></div>
+        <div class="stat" id="queue-stat" hidden><span id="progress-label"></span><progress id="progress-bar" value="0" max="1"></progress></div>
+      </div>
+
+      <div id="empty-workspace" class="empty-workspace">
+        <div class="empty-content">
+          <div class="empty-art" aria-hidden="true"><span class="paper-art"><i></i><i></i><i></i></span><span class="math-art">x²</span></div>
+          <h2>첫 문항을 가져오세요</h2>
+          <p>채팅에서 만든 JSON과 원본 사진 또는 PDF를 올리면<br>한 화면에서 나란히 대조할 수 있어요.</p>
+          <div class="button-group centered">
+            <button class="button primary" id="empty-import" type="button">문항 가져오기</button>
+            <button class="button secondary" id="sample-button" type="button">예시 열기</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="desk" class="desk" hidden>
+        <aside class="panel queue">
+          <div class="panel-top queue-title"><h2>작업 목록</h2><span class="neutral-pill" id="problem-count">0</span></div>
+          <ol id="queue-list" class="queue-list" aria-label="가져온 문항"></ol>
+        </aside>
+
+        <section class="panel source-panel" aria-labelledby="source-heading">
+          <div class="panel-top">
+            <div class="panel-title"><h2 id="source-heading">원본</h2><span id="source-name" class="source-name"></span></div>
+            <a id="source-open" class="button quiet small" target="_blank" rel="noopener noreferrer" hidden>새 탭 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="source-toolbar" id="source-toolbar">
+            <div class="page-group" aria-label="PDF 페이지">
+              <button id="page-prev" class="icon-button" type="button" aria-label="이전 페이지">‹</button>
+              <span id="page-label" class="page-label"></span>
+              <button id="page-next" class="icon-button" type="button" aria-label="다음 페이지">›</button>
+            </div>
+            <label class="page-jumps" id="source-pages" hidden><span class="sr-only">문항의 원본 페이지</span><select id="page-jump"></select></label>
+            <div class="zoom-group" aria-label="원본 확대">
+              <button id="zoom-out" class="icon-button" type="button" aria-label="축소">−</button>
+              <button id="zoom-reset" class="button quiet small zoom-reset" type="button" aria-label="화면에 맞추기">100%</button>
+              <button id="zoom-in" class="icon-button" type="button" aria-label="확대">+</button>
+            </div>
+          </div>
+          <p id="source-message" class="source-message" role="status" hidden></p>
+          <div id="source-viewer" class="source-viewer" aria-label="원본 미리보기"></div>
+        </section>
+
+        <section class="panel editor-panel" aria-labelledby="editor-heading">
+          <div class="panel-top">
+            <div class="panel-title"><h2 id="editor-heading">문항 편집</h2><span id="editor-status" class="neutral-pill"></span></div>
+            <button id="preview-button" class="button secondary small" type="button" aria-pressed="false">미리보기</button>
+          </div>
+          <div id="editor-notice" class="editor-notice" hidden></div>
+          <div id="editor-scroll" class="editor-scroll">
+            <form id="editor-form">
+              <div class="short-fields"><label class="field">문항 번호<input id="problem-number" type="text" maxlength="40" required></label><label class="field">원본 페이지<input id="problem-pages" type="text" aria-describedby="pages-hint" required><span id="pages-hint" class="sr-only">페이지 번호를 쉼표로 구분하세요.</span></label></div>
+              <label class="field">문제 본문<textarea id="problem-body" rows="5" spellcheck="false" required></textarea></label>
+              <section class="field-group" aria-labelledby="choices-heading">
+                <div class="field-heading"><h3 id="choices-heading">보기</h3><button class="button quiet small" id="add-choice" type="button">＋ 보기 추가</button></div>
+                <div id="choice-list" class="choice-list"></div>
+              </section>
+              <label class="field">정답<input id="problem-answer" type="text" placeholder="정답이 있으면 입력하세요"></label>
+              <label class="field">해설<textarea id="problem-solution" rows="3" placeholder="해설이 있으면 입력하세요"></textarea></label>
+              <section class="field-group" aria-labelledby="figures-heading">
+                <div class="field-heading"><h3 id="figures-heading">그림</h3><button class="button quiet small" id="add-figure" type="button">＋ 그림 추가</button></div>
+                <div id="figure-list" class="figure-list"></div>
+              </section>
+              <label class="field">검토 메모<textarea id="problem-notes" rows="2" placeholder="확인할 부분을 적어 두세요"></textarea></label>
+            </form>
+            <article id="problem-preview" class="problem-preview" aria-label="문항 미리보기" hidden></article>
+          </div>
+          <footer class="editor-footer">
+            <span id="change-label" class="muted" role="status"></span>
+            <button id="save-draft" class="button secondary" type="button">임시 저장</button>
+            <button id="save-problem" class="button primary" type="button">문항 저장</button>
+          </footer>
+        </section>
+      </div>
+    </section>
+
+    <section id="library-workspace" hidden>
+      <div class="workspace-head">
+        <div><h1>문항 보관함</h1><p>검토하고 저장한 문항을 다시 열어 편집할 수 있어요.</p></div>
+        <button id="export-button" class="button secondary" type="button">저장 문항 JSON 내보내기</button>
+      </div>
+      <div class="panel library-panel">
+        <label class="field">저장 문항 검색<input type="search" id="library-search" placeholder="문항 번호, 본문, 원본 파일명 검색"></label>
+        <div id="library-results"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form" class="import-form">
+      <div class="dialog-head"><div><h2 id="import-title">문항 가져오기</h2><p>JSON의 <code>source.file</code> 이름과 원본 파일 이름을 맞춰 주세요.</p></div><button type="button" id="import-close" class="icon-button large" aria-label="닫기">×</button></div>
+      <label class="field">문항 JSON 파일<input id="json-file" type="file" accept=".json,application/json"></label>
+      <label class="field">또는 JSON 붙여넣기<textarea id="json-text" rows="5" spellcheck="false" placeholder='{"version":1,"problems":[…]}'></textarea></label>
+      <label class="field">원본 사진 또는 PDF<input id="source-files" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple required></label>
+      <p class="muted">원본과 문항은 이 브라우저에 저장돼요.</p>
+      <p id="import-error" class="form-error" role="alert" hidden></p>
+      <div class="button-group dialog-actions"><button type="button" id="import-cancel" class="button secondary">취소</button><button type="submit" id="import-submit" class="button primary">가져오기</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

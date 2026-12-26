@@ -1,0 +1,14 @@
+{
+  "name": "practice-question-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:site": "node scripts/build-worker.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "5.6.205",
+    "temml": "0.14.1"
+  }
+}
